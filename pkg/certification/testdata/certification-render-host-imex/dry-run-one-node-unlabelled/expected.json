@@ -1,0 +1,83 @@
+[
+  {
+    "workflow": "imex-communication-nccl-a-5cd9c",
+    "dependencies": [
+      {
+        "kind": "TrainingRuntime",
+        "name": "nccl-all-reduce-runtime",
+        "replicatedJobs": [
+          {
+            "name": "node",
+            "podClaims": [
+              "compute-domain-channel"
+            ],
+            "containerClaims": {
+              "node": [
+                "compute-domain-channel"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ComputeDomain",
+        "name": "nccl-all-reduce-compute-domain",
+        "numNodes": 2
+      }
+    ]
+  },
+  {
+    "workflow": "imex-communication-nccl-l-bcd21",
+    "dependencies": [
+      {
+        "kind": "TrainingRuntime",
+        "name": "nccl-loopback-runtime",
+        "replicatedJobs": [
+          {
+            "name": "node",
+            "podClaims": [
+              "compute-domain-channel"
+            ],
+            "containerClaims": {
+              "node": [
+                "compute-domain-channel"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ComputeDomain",
+        "name": "nccl-loopback-compute-domain",
+        "numNodes": 1
+      }
+    ]
+  },
+  {
+    "workflow": "imex-training-nemotron5-8b-n1",
+    "dependencies": [
+      {
+        "kind": "TrainingRuntime",
+        "name": "nemotron5-8b-runtime",
+        "replicatedJobs": [
+          {
+            "name": "node",
+            "podClaims": [
+              "compute-domain"
+            ],
+            "containerClaims": {
+              "node": [
+                "compute-domain"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "kind": "ComputeDomain",
+        "name": "nemotron5-8b-compute-domain",
+        "numNodes": 1
+      }
+    ]
+  }
+]

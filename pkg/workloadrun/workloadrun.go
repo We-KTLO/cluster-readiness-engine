@@ -217,7 +217,7 @@ func runWorkloadRunRender(file, outputFormat, platformFlag, gpuArchFlag, fabricF
 	}
 
 	// Build WorkflowSpec.
-	workflowSpec, err := BuildWorkflowSpecForFabric(run, gpusPerNode, mlnxPerNode, enableMNNVL, frameworkType, fabric)
+	workflowSpec, err := BuildWorkflowSpecForFabric(run, gpusPerNode, mlnxPerNode, enableMNNVL, frameworkType, fabric, "")
 	if err != nil {
 		return err
 	}
@@ -309,16 +309,21 @@ func BuildWorkflowSpec(
 	// No fabric is resolved here, so spec.fabric, when set, is the one the
 	// user's when.fabric matchers settle against.
 	return BuildWorkflowSpecForFabric(run, gpusPerNode, mlnxPerNode, enableMNNVL, frameworkType,
-		controller.FabricResolution{Fabric: string(run.Spec.Fabric)})
+		controller.FabricResolution{Fabric: string(run.Spec.Fabric)}, "")
 }
 
 // BuildWorkflowSpecForFabric is BuildWorkflowSpec with the resolved fabric
 // (ADR-110), whose EFA device count the platform overrides render. The
 // user's when.fabric matchers are settled here when spec.fabric is set; the
 // rest of override matching happens where the overrides are applied.
+//
+// imexMode is platform.DetectIMEXMode of the nodes under --dry-run, as the
+// WorkloadRun controller detects it, and "" offline, which keeps the
+// ComputeDomain path.
 func BuildWorkflowSpecForFabric(
 	run *nvcrev1alpha1.WorkloadRun,
 	gpusPerNode, mlnxPerNode int32, enableMNNVL bool, frameworkType string, fabric controller.FabricResolution,
+	imexMode string,
 ) (*nvcrev1alpha1.WorkflowSpec, error) {
 	spec := &run.Spec
 
@@ -436,6 +441,7 @@ func BuildWorkflowSpecForFabric(
 		NicResourceName: derefString(spec.NicResourceName),
 		Fabric:          fabric.Surfaced(),
 		EFAPerNode:      fabric.EFAPerNode,
+		IMEXMode:        imexMode,
 		EnableMNNVL:     enableMNNVL,
 		FrameworkType:   frameworkType,
 		UserEnv:         spec.Env,
@@ -765,8 +771,10 @@ func runWorkloadRunRenderDryRun(
 	applyPlatformMPIArgsForFabric(run, effectivePlatform, gpuArch,
 		gpusPerNode, mlnxPerNode, enableMNNVL, frameworkType, fabric)
 
+	// Host-managed IMEX, detected on the discovered nodes as the WorkloadRun
+	// controller detects it.
 	workflowSpec, err := BuildWorkflowSpecForFabric(
-		run, gpusPerNode, mlnxPerNode, enableMNNVL, frameworkType, fabric)
+		run, gpusPerNode, mlnxPerNode, enableMNNVL, frameworkType, fabric, platform.DetectIMEXMode(nodes))
 	if err != nil {
 		return err
 	}

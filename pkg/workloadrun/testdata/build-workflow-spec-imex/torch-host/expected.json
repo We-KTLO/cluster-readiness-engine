@@ -1,0 +1,86 @@
+[
+  {
+    "when": {
+      "gpuArchitecture": {
+        "in": [
+          "gb200",
+          "gb300"
+        ]
+      }
+    },
+    "dependencies": [
+      {
+        "kind": "TrainingRuntime",
+        "name": "wr-imex-runtime",
+        "replicatedJobs": [
+          {
+            "name": "node",
+            "cdiAnnotation": "nvidia.com/imex-channel=all",
+            "runtimeClassName": "nvidia"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "when": {
+      "gpuArchitecture": {
+        "equals": "gb300"
+      },
+      "platform": {
+        "equals": "aws"
+      }
+    },
+    "dependencies": [
+      {
+        "kind": "TrainingRuntime",
+        "name": "wr-imex-runtime",
+        "replicatedJobs": [
+          {
+            "name": "node",
+            "podClaims": [
+              "roce-channel"
+            ],
+            "containerClaims": {
+              "node": [
+                "roce-channel"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "when": {
+      "gpuArchitecture": {
+        "in": [
+          "b200",
+          "gb300"
+        ]
+      },
+      "platform": {
+        "equals": "nscale"
+      }
+    },
+    "dependencies": [
+      {
+        "kind": "TrainingRuntime",
+        "name": "wr-imex-runtime",
+        "replicatedJobs": [
+          {
+            "name": "node",
+            "podClaims": [
+              "gpu"
+            ],
+            "containerClaims": {
+              "node": [
+                "gpu"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

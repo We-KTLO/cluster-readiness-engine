@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Every target node is labelled: host-managed IMEX on every GB300 category,
+# the one-node nccl-loopback and nemotron5-8b included.
+dryRun: true
+nodes:
+  - metadata:
+      name: gb300-node-01
+      labels:
+        nvidia.com/gpu.product: NVIDIA-GB300
+        nvcre.nvidia.com/imex-mode: host
+    status:
+      allocatable:
+        nvidia.com/gpu: "4"
+  - metadata:
+      name: gb300-node-02
+      labels:
+        nvidia.com/gpu.product: NVIDIA-GB300
+        nvcre.nvidia.com/imex-mode: host
+    status:
+      allocatable:
+        nvidia.com/gpu: "4"

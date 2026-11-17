@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# One target node is not labelled, so the whole Certification keeps the
+# ComputeDomain path.
+dryRun: true
+nodes:
+  - metadata:
+      name: gb300-node-01
+      labels:
+        nvidia.com/gpu.product: NVIDIA-GB300
+        nvcre.nvidia.com/imex-mode: host
+    status:
+      allocatable:
+        nvidia.com/gpu: "4"
+  - metadata:
+      name: gb300-node-02
+      labels:
+        nvidia.com/gpu.product: NVIDIA-GB300
+    status:
+      allocatable:
+        nvidia.com/gpu: "4"

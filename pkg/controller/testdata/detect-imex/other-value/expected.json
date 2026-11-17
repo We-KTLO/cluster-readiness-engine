@@ -1,0 +1,11 @@
+{
+  "mode": "",
+  "considered": 2,
+  "labelled": 0,
+  "notHost": [
+    "gb300-01 (nvcre.nvidia.com/imex-mode=dra)",
+    "gb300-02 (nvcre.nvidia.com/imex-mode=dra)"
+  ],
+  "refused": true,
+  "message": "Host-managed IMEX is not used: 0 of 2 target nodes carry nvcre.nvidia.com/imex-mode=host; not: gb300-01 (nvcre.nvidia.com/imex-mode=dra), gb300-02 (nvcre.nvidia.com/imex-mode=dra). Every target node must carry it, so the ComputeDomain path is rendered."
+}

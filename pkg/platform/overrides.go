@@ -60,6 +60,12 @@ type OverrideConfig struct {
 	// renders the default of 1. Templates use: {{ .EFAPerNode }}
 	EFAPerNode int32 `json:",omitempty"`
 
+	// IMEXMode is IMEXModeHost when every target node is labelled for
+	// host-managed IMEX (DetectIMEXMode), "" otherwise. Like Fabric, it is
+	// resolved here because the overrides are stored on the Workflow verbatim.
+	// Templates use: {{- if eq .IMEXMode "host" }}
+	IMEXMode string `json:",omitempty"`
+
 	EnableMNNVL   bool
 	FrameworkType string
 

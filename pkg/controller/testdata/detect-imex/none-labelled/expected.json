@@ -1,0 +1,10 @@
+{
+  "mode": "",
+  "considered": 2,
+  "labelled": 0,
+  "notHost": [
+    "gb300-01",
+    "gb300-02"
+  ],
+  "refused": false
+}

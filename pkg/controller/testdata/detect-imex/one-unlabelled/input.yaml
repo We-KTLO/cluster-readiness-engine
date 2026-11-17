@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# One of three nodes unlabelled: refused, naming it.
+nodes:
+  - metadata:
+      name: gb300-01
+      labels:
+        nvidia.com/gpu.product: NVIDIA-GB300
+        nvcre.nvidia.com/imex-mode: host
+  - metadata:
+      name: gb300-02
+      labels:
+        nvidia.com/gpu.product: NVIDIA-GB300
+  - metadata:
+      name: gb300-03
+      labels:
+        nvidia.com/gpu.product: NVIDIA-GB300
+        nvcre.nvidia.com/imex-mode: host

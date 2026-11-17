@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# The WorkloadRun is InProgress as soon as its Workflow exists, which can be
+# before the Workflow's Job is running. Waiting for the Workflow's JobRunning
+# first keeps the collected Workflow condition deterministic.
+steps:
+  - waitFor:
+      kind: Workflow
+      name: imex-host-torch
+      namespace: default
+      condition: InProgress
+      reason: JobRunning
+waitFor:
+  kind: WorkloadRun
+  name: imex-host-torch
+  namespace: default
+  condition: InProgress
+collect:
+  - kind: WorkloadRun
+    name: imex-host-torch
+    namespace: default
+  - kind: Workflow
+    name: imex-host-torch
+    namespace: default
+  # The job's own TrainingRuntime, after the Workflow merged the platform
+  # overrides into it: what the worker pods are created from.
+  - kind: TrainingRuntime
+    name: imex-host-torch-runtime-torch-job
+    namespace: default

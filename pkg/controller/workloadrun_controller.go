@@ -594,6 +594,10 @@ func (r *WorkloadRunReconciler) buildWorkflowSpecWithWarning(
 			r.normalf(run, ReasonNICResourceDetection, "%s", nicDetectionMessage(nicDetected))
 		}
 	}
+	// Host-managed IMEX, on the nodes the Certification controller and the
+	// dry-run renders detect it on (DetectIMEX). A partly labelled target
+	// keeps the ComputeDomain path; the event below says why.
+	imex := DetectIMEX(nodes)
 	if spec.EnableMNNVL != nil {
 		enableMNNVL = *spec.EnableMNNVL
 	}
@@ -707,6 +711,7 @@ func (r *WorkloadRunReconciler) buildWorkflowSpecWithWarning(
 		NicResourceName: nicResourceName,
 		Fabric:          fabric.Surfaced(),
 		EFAPerNode:      fabric.EFAPerNode,
+		IMEXMode:        imex.Mode,
 		EnableMNNVL:     enableMNNVL,
 		FrameworkType:   frameworkType,
 		UserEnv:         spec.Env,
@@ -779,6 +784,12 @@ func (r *WorkloadRunReconciler) buildWorkflowSpecWithWarning(
 	if err := platform.ApplyWorkloadRunScheduling(
 		workflowSpec, spec.GangScheduler, spec.WorkloadMetadata); err != nil {
 		return nil, wrBuildNotes{}, err
+	}
+
+	// Only a GB200/GB300 target's overrides render a ComputeDomain, so only
+	// there is the IMEXModeDetection message true.
+	if imex.RefusedFor(workflowSpec) {
+		r.normalf(run, ReasonIMEXModeDetection, "%s", imex.Message())
 	}
 
 	return workflowSpec, wrBuildNotes{archFallbackMessage: archFallbackMessage, fabric: fabric}, nil

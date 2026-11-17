@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# No IMEX mode, MPI: the ComputeDomain path.
+entryName: wr
+nodesPerJob: 2
+gpusPerNode: 4
+enableMNNVL: true
+frameworkType: mpi

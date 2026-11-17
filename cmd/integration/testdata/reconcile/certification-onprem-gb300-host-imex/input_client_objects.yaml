@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# On-prem GB300 node whose IMEX daemon the host runs, labelled
+# nvcre.nvidia.com/imex-mode=host, running the single-node nccl-loopback
+# entry. The Workflow gets no ComputeDomain and no channel claim: the worker
+# pod carries the cdi.k8s.io/imex annotation and runtimeClassName nvidia, and
+# the Job is created without waiting for a channel ResourceClaimTemplate.
+apiVersion: v1
+kind: Node
+metadata:
+  name: onprem-gb300-imex-node-01
+  labels:
+    nvidia.com/gpu.present: "true"
+    nvidia.com/gpu.product: NVIDIA-GB300
+    nvidia.com/gpu.clique: "clique-0"
+    nvcre.nvidia.com/imex-mode: host
+    kubernetes.io/hostname: onprem-gb300-imex-node-01
+    kubernetes.io/arch: arm64
+spec:
+  providerID: ""
+status:
+  allocatable:
+    nvidia.com/gpu: "4"
+---
+apiVersion: nvcre.nvidia.com/v1alpha1
+kind: Certification
+metadata:
+  name: onprem-imex-lb
+  namespace: default
+spec:
+  target:
+    nodeSelector:
+      nvidia.com/gpu.product: NVIDIA-GB300
+  categories:
+    - domain: communication
+      variant: nccl-loopback

@@ -1,0 +1,99 @@
+[
+  {
+    "when": {
+      "gpuArchitecture": {
+        "in": [
+          "gb200",
+          "gb300"
+        ]
+      }
+    },
+    "dependencies": [
+      {
+        "kind": "ComputeDomain",
+        "name": "wr-compute-domain",
+        "numNodes": 1
+      },
+      {
+        "kind": "TrainingRuntime",
+        "name": "wr-runtime",
+        "replicatedJobs": [
+          {
+            "name": "node",
+            "podClaims": [
+              "compute-domain"
+            ],
+            "containerClaims": {
+              "node": [
+                "compute-domain"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "when": {
+      "gpuArchitecture": {
+        "equals": "gb300"
+      },
+      "platform": {
+        "equals": "aws"
+      }
+    },
+    "dependencies": [
+      {
+        "kind": "TrainingRuntime",
+        "name": "wr-runtime",
+        "replicatedJobs": [
+          {
+            "name": "node",
+            "podClaims": [
+              "compute-domain",
+              "roce-channel"
+            ],
+            "containerClaims": {
+              "node": [
+                "compute-domain",
+                "roce-channel"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "when": {
+      "gpuArchitecture": {
+        "in": [
+          "b200",
+          "gb300"
+        ]
+      },
+      "platform": {
+        "equals": "nscale"
+      }
+    },
+    "dependencies": [
+      {
+        "kind": "TrainingRuntime",
+        "name": "wr-runtime",
+        "replicatedJobs": [
+          {
+            "name": "node",
+            "podClaims": [
+              "gpu"
+            ],
+            "containerClaims": {
+              "node": [
+                "gpu"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

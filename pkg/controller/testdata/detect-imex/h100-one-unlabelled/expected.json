@@ -1,0 +1,10 @@
+{
+  "mode": "",
+  "considered": 2,
+  "labelled": 1,
+  "notHost": [
+    "h100-02"
+  ],
+  "refused": false,
+  "refusedFor": false
+}

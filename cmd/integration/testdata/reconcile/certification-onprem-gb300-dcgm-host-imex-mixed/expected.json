@@ -1,0 +1,87 @@
+{
+  "Certification/onprem-imex-dcgm": {
+    "kind": "Certification",
+    "apiVersion": "nvcre.nvidia.com/v1alpha1",
+    "metadata": {
+      "name": "onprem-imex-dcgm",
+      "namespace": "default",
+      "finalizers": [
+        "nvcre.nvidia.com/certification-finalizer"
+      ]
+    },
+    "spec": {
+      "target": {
+        "nodeSelector": {
+          "nvidia.com/gpu.product": "NVIDIA-GB300"
+        }
+      },
+      "categories": [
+        {
+          "domain": "diagnostics",
+          "variant": "dcgm-level4"
+        }
+      ]
+    },
+    "status": {
+      "conditions": [
+        {
+          "type": "InProgress",
+          "status": "True",
+          "observedGeneration": 1,
+          "lastTransitionTime": null,
+          "reason": "WorkflowRunning",
+          "message": "Certification in progress"
+        },
+        {
+          "type": "Succeeded",
+          "status": "False",
+          "observedGeneration": 1,
+          "lastTransitionTime": null,
+          "reason": "NotApplicable",
+          "message": ""
+        },
+        {
+          "type": "Failed",
+          "status": "False",
+          "observedGeneration": 1,
+          "lastTransitionTime": null,
+          "reason": "NotApplicable",
+          "message": ""
+        }
+      ],
+      "categoryStatuses": [
+        {
+          "domain": "diagnostics",
+          "variant": "dcgm-level4",
+          "workflowRef": {
+            "name": "onprem-imex-dcgm-diagnost-f96f2",
+            "namespace": "default"
+          },
+          "status": "InProgress"
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "type": "Normal",
+      "reason": "NICResourceDetection",
+      "message": "diagnostics/dcgm-level4: NIC resource auto-detection found no RDMA extended resource (rdma/* or nvidia.com/mlnxnics) on any target node; no NIC resource is requested. Set nicResourceName to request one.",
+      "involvedObject": {
+        "kind": "Certification",
+        "name": "onprem-imex-dcgm"
+      },
+      "count": 1
+    },
+    {
+      "type": "Normal",
+      "reason": "WorkflowCreated",
+      "message": "Created Workflow for category diagnostics/dcgm-level4 (1 of 1)",
+      "involvedObject": {
+        "kind": "Certification",
+        "name": "onprem-imex-dcgm"
+      },
+      "count": 1
+    }
+  ]
+}

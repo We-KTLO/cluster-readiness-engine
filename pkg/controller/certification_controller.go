@@ -574,6 +574,12 @@ func (r *CertificationReconciler) createWorkflowForCategory(
 	if err != nil {
 		return "", "", err
 	}
+	// A partly labelled GB200/GB300 target keeps the ComputeDomain path. Say
+	// so for a category that renders one, the only case where it is true.
+	if b.imex.RefusedFor(&workflowSpec) {
+		r.normalf(certification, ReasonIMEXModeDetection,
+			"%s", category.Domain+"/"+category.Variant+": "+b.imex.Message())
+	}
 
 	// Every post-resolve transform runs in one named stage, in the order
 	// ADR-079 pins. They all belong here rather than earlier because platform
@@ -713,6 +719,7 @@ type categoryBuild struct {
 	gkeNetworks         gkeNetworkDetection
 	tcpxoPlugin         tcpxoPluginDetection
 	fabric              FabricResolution
+	imex                IMEXDetection
 }
 
 // prepareCategoryBuild is steps 1 and 2 of createWorkflowForCategory: it
@@ -864,6 +871,12 @@ func (r *CertificationReconciler) prepareCategoryBuild(
 		enableMNNVL = DefaultEnableMNNVL(gpuArch)
 	}
 
+	// Host-managed IMEX on the architecture-consistent nodes (DetectIMEX, the
+	// set archNodes holds), not capableNodes: one unlabelled node among them
+	// keeps the ComputeDomain path. createWorkflowForCategory says why once
+	// the spec shows the category renders a ComputeDomain.
+	imex := DetectIMEX(nodes)
+
 	buildConfig := catalog.BuildConfig{
 		ImagePullSecrets:           opts.ImagePullSecrets,
 		StorageClassName:           opts.StorageClassName,
@@ -874,6 +887,7 @@ func (r *CertificationReconciler) prepareCategoryBuild(
 		Fabric:                     fabric.Fabric,
 		EFAPerNode:                 fabric.EFAPerNode,
 		RDMADeviceAccess:           opts.RDMADeviceAccess,
+		IMEXMode:                   imex.Mode,
 		NetworkAttachments:         opts.NetworkAttachments,
 		GKETCPXONetworks:           gkeNetworks.Names,
 		TCPXOPluginVersion:         tcpxoPlugin.Version,
@@ -906,7 +920,7 @@ func (r *CertificationReconciler) prepareCategoryBuild(
 	return categoryBuild{
 		entry: entry, config: buildConfig, opts: opts, detectedPlatform: detectedPlatform, gpuArch: gpuArch,
 		nodes: nodes, archFallbackMessage: archFallbackMessage, gkeNetworks: gkeNetworks, tcpxoPlugin: tcpxoPlugin,
-		fabric: fabric,
+		fabric: fabric, imex: imex,
 	}, nil
 }
 

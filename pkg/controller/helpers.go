@@ -25,6 +25,13 @@ const (
 	// zero or multiple qualifying candidates, so nothing was injected.
 	ReasonNICResourceDetection = "NICResourceDetection"
 
+	// ReasonIMEXModeDetection is shared by the Certification and WorkloadRun
+	// tiers: both emit a Normal event under it when some target nodes carry
+	// nvcre.nvidia.com/imex-mode but not every node carries it with the value
+	// host, so host-managed IMEX was not used and the ComputeDomain path was
+	// rendered (DetectIMEX).
+	ReasonIMEXModeDetection = "IMEXModeDetection"
+
 	// ReasonGKENetworkDetection is the Certification tier's Warning event when
 	// GKE TCPXO network auto-detection ran (GCP H100 target) and did not find
 	// exactly the GPU NIC networks TCPXO needs on every target node, so the

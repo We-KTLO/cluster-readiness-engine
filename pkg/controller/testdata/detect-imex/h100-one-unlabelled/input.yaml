@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# An H100 target renders no ComputeDomain, so a partly labelled one is not a
+# refusal and gets no event.
+category:
+  domain: communication
+  variant: nccl-all-reduce
+nodes:
+  - metadata:
+      name: h100-01
+      labels:
+        nvidia.com/gpu.product: NVIDIA-H100-80GB-HBM3
+        nvcre.nvidia.com/imex-mode: host
+  - metadata:
+      name: h100-02
+      labels:
+        nvidia.com/gpu.product: NVIDIA-H100-80GB-HBM3

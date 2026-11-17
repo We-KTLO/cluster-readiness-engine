@@ -1,0 +1,8 @@
+{
+  "workflows": [
+    {
+      "workflow": "imex-diagnostics-dcgm-level4",
+      "dependencies": []
+    }
+  ]
+}

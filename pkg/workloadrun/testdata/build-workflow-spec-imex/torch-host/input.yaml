@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Every discovered node labelled nvcre.nvidia.com/imex-mode=host: the
+# GB200/GB300 override carries the CDI annotation and the nvidia runtime class,
+# and no override keeps a ComputeDomain or a compute-domain claim.
+run:
+  metadata:
+    name: wr-imex
+    namespace: default
+  spec:
+    image: nvcr.io/nvidia/pytorch:24.01-py3
+    numNodes: 2
+    framework:
+      torch:
+        script: /workspace/train.py
+gpusPerNode: 4
+enableMNNVL: true
+frameworkType: torch
+imexMode: host

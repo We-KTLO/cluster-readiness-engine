@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# A partly labelled H100 target: H100 renders no ComputeDomain, so nothing is
+# refused and no note is printed.
+dryRun: true
+nodes:
+  - metadata:
+      name: h100-node-01
+      labels:
+        nvidia.com/gpu.product: NVIDIA-H100-80GB-HBM3
+        nvcre.nvidia.com/imex-mode: host
+    status:
+      allocatable:
+        nvidia.com/gpu: "8"
+  - metadata:
+      name: h100-node-02
+      labels:
+        nvidia.com/gpu.product: NVIDIA-H100-80GB-HBM3
+    status:
+      allocatable:
+        nvidia.com/gpu: "8"

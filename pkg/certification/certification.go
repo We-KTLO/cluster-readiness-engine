@@ -331,8 +331,13 @@ func renderDryRun(
 	if platformFlag != "" {
 		renderPlatform = platformFlag
 	}
-	return renderResolvedDetectingOCINetwork(
+	// Host-managed IMEX is a property of the target nodes, so it is detected
+	// here, on the nodes the Certification controller detects it on; offline
+	// render has no nodes and keeps the ComputeDomain path.
+	imexDetected := controller.DetectIMEX(nodes)
+	workflows, err := renderResolvedDetectingOCINetwork(
 		cert, renderPlatform, gpuArchOverride, gkeTCPXONetworks, tcpxoPluginVersion, &fabric,
+		imexDetected.Mode,
 		func(workflows []nvcrev1alpha1.Workflow) error {
 			for i := range workflows {
 				// --platform wins over node-based detection for override matching
@@ -359,6 +364,15 @@ func renderDryRun(
 			}
 			return detectOCISecondaryNetwork(ctx, reader, cmp.Or(cert.Namespace, namespace), stderr)
 		})
+	if err != nil {
+		return nil, err
+	}
+	// A partly labelled GB200/GB300 target gets the note the controller emits
+	// as an IMEXModeDetection event, when a category renders a ComputeDomain.
+	if slices.ContainsFunc(workflows, func(w nvcrev1alpha1.Workflow) bool { return imexDetected.RefusedFor(&w.Spec) }) {
+		_, _ = fmt.Fprintln(stderr, imexDetected.Message())
+	}
+	return workflows, nil
 }
 
 // renderOffline renders and resolves every category against the synthetic
@@ -370,7 +384,7 @@ func renderDryRun(
 func renderOffline(
 	cert *nvcrev1alpha1.Certification, platformFlag, gpuArchOverride string, stderr io.Writer,
 ) ([]nvcrev1alpha1.Workflow, error) {
-	return renderResolvedDetectingOCINetwork(cert, platformFlag, gpuArchOverride, nil, "", nil,
+	return renderResolvedDetectingOCINetwork(cert, platformFlag, gpuArchOverride, nil, "", nil, "",
 		func(workflows []nvcrev1alpha1.Workflow) error {
 			return resolveWorkflowsOffline(cert, workflows, platformFlag, gpuArchOverride)
 		},
@@ -629,15 +643,16 @@ func detectTCPXOPluginVersion(ctx context.Context, reader client.Reader, nodes [
 // depend on the category, so one lookup serves them all.
 //
 // fabric is the fabric resolved under --dry-run; nil takes the offline one
-// (offlineRenderFabric).
+// (offlineRenderFabric). imexMode is controller.DetectIMEX's mode for the
+// nodes under --dry-run, "" offline.
 func renderResolvedDetectingOCINetwork(
 	cert *nvcrev1alpha1.Certification, platformName, gpuArchOverride string, gkeTCPXONetworks []string,
-	tcpxoPluginVersion string, fabric *controller.FabricResolution,
+	tcpxoPluginVersion string, fabric *controller.FabricResolution, imexMode string,
 	resolve func([]nvcrev1alpha1.Workflow) error, detect func() (string, error),
 ) ([]nvcrev1alpha1.Workflow, error) {
-	workflows, err := renderCertification(
+	workflows, err := renderCertificationTo(os.Stderr,
 		cert, platformName, gpuArchOverride, gkeTCPXONetworks, tcpxoPluginVersion, catalog.OCISecondaryNetworkUnresolved,
-		fabric)
+		fabric, imexMode)
 	if err != nil {
 		return nil, err
 	}
@@ -654,7 +669,7 @@ func renderResolvedDetectingOCINetwork(
 	}
 	// The first pass already printed the per-category notes.
 	workflows, err = renderCertificationTo(io.Discard, cert, platformName, gpuArchOverride, gkeTCPXONetworks,
-		tcpxoPluginVersion, network, fabric)
+		tcpxoPluginVersion, network, fabric, imexMode)
 	if err != nil {
 		return nil, err
 	}
@@ -720,8 +735,10 @@ var ociDefaultNetworkNote = "Note: the OCI RDMA network is rendered as " + catal
 	catalog.NADResourceNameAnnotation + ": " + catalog.OCIMlnxResourceName +
 	" when it reconciles (ADR-103); run with --dry-run to see which one it picks."
 
-// renderCertification builds all Workflows that the controller would create
-// from catalog entries for the given Certification. The platform argument
+// renderCertificationTo builds all Workflows that the controller would create
+// from catalog entries for the given Certification, with its per-category
+// notes written to stderr, so a second render of the same Certification can
+// discard the notes the first one already printed. The platform argument
 // (from --platform or detected from cluster nodes) is used to resolve
 // platform-specific node defaults like OCI L40s {gpusPerNode: 4, mlnxPerNode: 2}
 // at template-render time. Pass "" to use architecture defaults only.
@@ -744,26 +761,18 @@ var ociDefaultNetworkNote = "Note: the OCI RDMA network is rendered as " + catal
 // catalog.OCISecondaryNetworkUnresolved first and then the detected name or
 // catalog.DefaultOCISecondaryNetwork.
 //
-// fabric is the fabric resolved under --dry-run; nil resolves the offline one
-// from spec.fabric or the platform default (offlineRenderFabric, ADR-110).
-func renderCertification(
-	cert *nvcrev1alpha1.Certification, platformName, gpuArchOverride string, gkeTCPXONetworks []string,
-	tcpxoPluginVersion, ociSecondaryNetwork string, fabric *controller.FabricResolution,
-) ([]nvcrev1alpha1.Workflow, error) {
-	return renderCertificationTo(os.Stderr, cert, platformName, gpuArchOverride, gkeTCPXONetworks,
-		tcpxoPluginVersion, ociSecondaryNetwork, fabric)
-}
-
-// renderCertificationTo is renderCertification with its per-category notes
-// written to stderr, so a second render of the same Certification can discard
-// the notes the first one already printed.
-//
 // fabric is the fabric resolved under --dry-run (resolveDryRunFabric); nil
 // resolves the offline one from spec.fabric or the platform default
-// (offlineRenderFabric).
+// (offlineRenderFabric, ADR-110).
+//
+// imexMode is platform.IMEXModeHost when every node the dry-run considered is
+// labelled for host-managed IMEX (controller.DetectIMEX); the GB200/GB300
+// templates then take the IMEX channels from the node's CDI spec instead of
+// creating a ComputeDomain. "" keeps the ComputeDomain path.
 func renderCertificationTo(
 	stderr io.Writer, cert *nvcrev1alpha1.Certification, platformName, gpuArchOverride string,
 	gkeTCPXONetworks []string, tcpxoPluginVersion, ociSecondaryNetwork string, fabric *controller.FabricResolution,
+	imexMode string,
 ) ([]nvcrev1alpha1.Workflow, error) {
 	if len(cert.Spec.Categories) == 0 {
 		return nil, fmt.Errorf("certification has no categories")
@@ -852,6 +861,7 @@ func renderCertificationTo(
 			Fabric:                     fabric.Fabric,
 			EFAPerNode:                 fabric.EFAPerNode,
 			RDMADeviceAccess:           opts.RDMADeviceAccess,
+			IMEXMode:                   imexMode,
 			NetworkAttachments:         opts.NetworkAttachments,
 			GKETCPXONetworks:           gkeTCPXONetworks,
 			TCPXOPluginVersion:         tcpxoPluginVersion,

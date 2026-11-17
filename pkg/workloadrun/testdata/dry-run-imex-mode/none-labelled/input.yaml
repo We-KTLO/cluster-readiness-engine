@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# No label: the ComputeDomain path, nothing printed.
+nodes:
+  - metadata:
+      name: gb300-01
+      labels:
+        nvidia.com/gpu.product: NVIDIA-GB300
+  - metadata:
+      name: gb300-02
+      labels:
+        nvidia.com/gpu.product: NVIDIA-GB300

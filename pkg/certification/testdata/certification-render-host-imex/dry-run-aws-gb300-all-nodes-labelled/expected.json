@@ -1,0 +1,76 @@
+{
+  "workflows": [
+    {
+      "workflow": "imex-communication-nccl-a-5cd9c",
+      "dependencies": [
+        {
+          "kind": "TrainingRuntime",
+          "name": "nccl-all-reduce-runtime",
+          "replicatedJobs": [
+            {
+              "name": "node",
+              "cdiAnnotation": "nvidia.com/imex-channel=all",
+              "runtimeClassName": "nvidia",
+              "podClaims": [
+                "roce-channel"
+              ],
+              "containerClaims": {
+                "node": [
+                  "roce-channel"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "imex-communication-nccl-l-bcd21",
+      "dependencies": [
+        {
+          "kind": "TrainingRuntime",
+          "name": "nccl-loopback-runtime",
+          "replicatedJobs": [
+            {
+              "name": "node",
+              "cdiAnnotation": "nvidia.com/imex-channel=all",
+              "runtimeClassName": "nvidia",
+              "podClaims": [
+                "roce-channel"
+              ],
+              "containerClaims": {
+                "node": [
+                  "roce-channel"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "imex-training-nemotron5-8b-n1",
+      "dependencies": [
+        {
+          "kind": "TrainingRuntime",
+          "name": "nemotron5-8b-runtime",
+          "replicatedJobs": [
+            {
+              "name": "node",
+              "cdiAnnotation": "nvidia.com/imex-channel=all",
+              "runtimeClassName": "nvidia",
+              "podClaims": [
+                "roce-channel"
+              ],
+              "containerClaims": {
+                "node": [
+                  "roce-channel"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

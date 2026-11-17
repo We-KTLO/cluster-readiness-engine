@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: nvcre.nvidia.com/v1alpha1
+kind: Certification
+metadata:
+  name: imex
+spec:
+  target:
+    nodeSelector:
+      nvidia.com/gpu.product: NVIDIA-GB300
+  categories:
+    - domain: communication
+      variant: nccl-all-reduce
+      options:
+        nodesPerJob: 2
+    - domain: communication
+      variant: nccl-loopback
+    - domain: training
+      variant: nemotron5-8b
+      options:
+        nodesPerJob: 1

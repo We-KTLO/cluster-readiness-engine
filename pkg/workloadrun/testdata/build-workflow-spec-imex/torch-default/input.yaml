@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Nodes without the host-managed IMEX label: the GB200/GB300 override keeps
+# the ComputeDomain and its compute-domain claim.
+run:
+  metadata:
+    name: wr-imex
+    namespace: default
+  spec:
+    image: nvcr.io/nvidia/pytorch:24.01-py3
+    numNodes: 2
+    framework:
+      torch:
+        script: /workspace/train.py
+gpusPerNode: 4
+enableMNNVL: true
+frameworkType: torch
+imexMode: ""

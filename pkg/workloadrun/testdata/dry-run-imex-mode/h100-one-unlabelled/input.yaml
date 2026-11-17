@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# One H100 node labelled: H100 renders no ComputeDomain, so no note.
+nodes:
+  - metadata:
+      name: h100-01
+      labels:
+        nvidia.com/gpu.product: NVIDIA-H100-80GB-HBM3
+        nvcre.nvidia.com/imex-mode: host
+  - metadata:
+      name: h100-02
+      labels:
+        nvidia.com/gpu.product: NVIDIA-H100-80GB-HBM3

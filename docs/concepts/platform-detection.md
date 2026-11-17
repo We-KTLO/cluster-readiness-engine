@@ -475,6 +475,91 @@ GoodputMeasurement, and the GoodputMeasurement only starts sampling once
 worker-0 reaches `Running`, which a pod held in `ContainerCreating` never
 does.
 
+## Host-managed IMEX
+
+On GB200 and GB300 the catalog entries and the WorkloadRun overrides create a
+ComputeDomain, and every worker pod claims the IMEX channel it allocates. That
+needs the DRA driver's ComputeDomain controller and its IMEX daemons. Where
+the host runs the IMEX daemon itself, as the `nvidia-imex` service installed
+with the driver, nothing allocates that claim and the pods stay `Pending`,
+single-node jobs included.
+
+On such clusters, label every target node:
+
+```bash
+kubectl label node <node> nvcre.nvidia.com/imex-mode=host
+```
+
+When every target node carries the label, NVCRE creates no ComputeDomain and
+no channel claim. The worker pods get `runtimeClassName: nvidia` and the
+annotation `cdi.k8s.io/imex: nvidia.com/imex-channel=all`, and the NVIDIA
+Container Runtime injects the host's IMEX channel devices from the node's CDI
+spec.
+
+### Node prerequisites
+
+None of these is a default. Without any one of them the pods either fail to
+start or, worse, start without the channel: NCCL then reports that MNNVL is
+available but not working, and multi-node NVLink is not used.
+
+1. **A CDI spec for the channels.** A spec of kind `nvidia.com/imex-channel`,
+   in a directory the runtime reads (`/var/run/cdi` or `/etc/cdi`), with a
+   device named `all` whose `deviceNodes` list every
+   `/dev/nvidia-caps-imex-channels/channelN` the host IMEX daemon creates.
+2. **containerd forwards the annotation.** containerd passes a pod annotation
+   to the OCI runtime only when it is allowlisted, and the list is empty by
+   default. The `nvidia` runtime entry needs:
+
+   ```toml
+   [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.'nvidia']
+     pod_annotations = ["cdi.k8s.io/*"]
+     container_annotations = ["cdi.k8s.io/*"]
+   ```
+
+   On k3s, put this in a drop-in under the agent's
+   `etc/containerd/config-v3.toml.d/`, restating the runtime's `runtime_type`
+   and `options.BinaryName`, and restart the agent.
+3. **The runtime reads CDI requests from the annotation.** In
+   `/etc/nvidia-container-runtime/config.toml`:
+
+   ```toml
+   [nvidia-container-runtime.modes.cdi]
+   annotation-prefixes = ["cdi.k8s.io/"]
+   ```
+
+4. **The `nvidia` RuntimeClass.** The annotation reaches only the `nvidia`
+   runtime handler. GPU Operator setups without that RuntimeClass, such as its
+   NRI plugin mode (`cdi.nriPluginEnabled`), are not supported by this mode.
+
+To check a node, run a pod with the annotation and runtime class and list
+`/dev/nvidia-caps-imex-channels/` inside it.
+
+### Which nodes decide
+
+The rule is all or nothing. NVCRE reads the nodes the Workflow runs on: the
+target nodes of the majority GPU architecture, before nodes with too few GPUs
+are dropped. If any of them lacks the label, or carries it with another value,
+NVCRE keeps the ComputeDomain path. On a GB200 or GB300 target, each
+Certification category that renders a ComputeDomain, or the WorkloadRun, then
+gets a Normal `IMEXModeDetection` event that names the unlabelled nodes. A
+target with no node carrying the label gets no event, and neither do other
+architectures or categories that render no ComputeDomain, such as DCGM.
+`nvcrectl certification render --dry-run` and
+`nvcrectl workloadrun render --dry-run` read the same nodes and print the same
+note in the same cases.
+Offline render has no nodes and always renders the ComputeDomain.
+
+### Isolation
+
+Host mode gives up per-workload IMEX isolation.
+`nvidia.com/imex-channel=all` gives the pod every IMEX channel the host serves
+on that node, so it overrides any split of channels between tenants the host
+has made. A ComputeDomain allocates one channel per workload. Use host mode
+only on single-tenant nodes, or for a certification you run while the nodes
+are not shared. Do not set the label on nodes whose IMEX the DRA driver's
+ComputeDomain daemons manage. The mode adds no `hostNetwork`, `hostIPC`,
+privileged container, capability or `hostPath` mount.
+
 ## On-prem clusters
 
 `onprem` is the detection fallback: a node with an empty `spec.providerID` (and no Forge hostname or NKE site-name label) resolves to the `onprem` platform. Nodes provisioned by bare-metal stacks such as BCM typically carry no providerID, so they land here without any configuration.

@@ -475,6 +475,45 @@ GoodputMeasurement, and the GoodputMeasurement only starts sampling once
 worker-0 reaches `Running`, which a pod held in `ContainerCreating` never
 does.
 
+## Host-managed IMEX
+
+On GB200 and GB300 the catalog entries and the WorkloadRun overrides create a
+ComputeDomain, and every worker pod claims the IMEX channel it allocates. That
+needs the DRA driver's ComputeDomain controller and its IMEX daemons. Where
+the host runs the IMEX daemon itself, as the `nvidia-imex` service installed
+with the driver, nothing allocates that claim and the pods stay `Pending`,
+single-node jobs included.
+
+On such clusters, label every target node:
+
+```bash
+kubectl label node <node> nvcre.nvidia.com/imex-mode=host
+```
+
+When every node a Certification or WorkloadRun targets carries the label,
+NVCRE creates no ComputeDomain and no channel claim. The worker pods get
+`runtimeClassName: nvidia` and the annotation
+`cdi.k8s.io/imex: nvidia.com/imex-channel=all`, and the runtime injects the
+host's IMEX channel devices from the node's CDI spec. The node needs a
+`nvidia` RuntimeClass and a CDI spec that defines the `nvidia.com/imex-channel`
+devices; without them the pods cannot start.
+
+The rule is all or nothing. An unlabelled node, a node labelled with another
+value, or a target with no nodes keeps the ComputeDomain path. The
+Certification controller checks the nodes left after the GPU architecture
+filter, before nodes with too few GPUs are dropped, so one unlabelled node
+among them is enough. `nvcrectl certification render --dry-run` and
+`nvcrectl workloadrun render --dry-run` read the label from the nodes they
+discover. Offline render has no nodes and always renders the ComputeDomain.
+
+Host mode gives up per-workload IMEX isolation. `nvidia.com/imex-channel=all`
+gives the pod every IMEX channel the host serves on that node, where a
+ComputeDomain allocates one channel per workload. Use it on single-tenant
+nodes, or for a certification you run while the nodes are not shared, and do
+not set the label on nodes whose IMEX the DRA driver's ComputeDomain daemons
+manage. The mode adds no `hostNetwork`, `hostIPC`, privileged container,
+capability or `hostPath` mount.
+
 ## On-prem clusters
 
 `onprem` is the detection fallback: a node with an empty `spec.providerID` (and no Forge hostname or NKE site-name label) resolves to the `onprem` platform. Nodes provisioned by bare-metal stacks such as BCM typically carry no providerID, so they land here without any configuration.

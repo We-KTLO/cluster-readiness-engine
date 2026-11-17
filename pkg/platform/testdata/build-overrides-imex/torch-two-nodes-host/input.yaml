@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Host-managed IMEX on two nodes renders the same as on one.
+entryName: wr
+nodesPerJob: 2
+gpusPerNode: 4
+enableMNNVL: true
+frameworkType: torch
+imexMode: host

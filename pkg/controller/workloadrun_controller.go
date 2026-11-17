@@ -707,6 +707,7 @@ func (r *WorkloadRunReconciler) buildWorkflowSpecWithWarning(
 		NicResourceName: nicResourceName,
 		Fabric:          fabric.Surfaced(),
 		EFAPerNode:      fabric.EFAPerNode,
+		IMEXMode:        platform.DetectIMEXMode(nodes),
 		EnableMNNVL:     enableMNNVL,
 		FrameworkType:   frameworkType,
 		UserEnv:         spec.Env,

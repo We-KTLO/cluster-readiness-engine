@@ -864,6 +864,11 @@ func (r *CertificationReconciler) prepareCategoryBuild(
 		enableMNNVL = DefaultEnableMNNVL(gpuArch)
 	}
 
+	// Host-managed IMEX is detected on archNodes rather than capableNodes, so
+	// one unlabelled node anywhere in the architecture-filtered target keeps
+	// the ComputeDomain path.
+	imexMode := platform.DetectIMEXMode(archNodes)
+
 	buildConfig := catalog.BuildConfig{
 		ImagePullSecrets:           opts.ImagePullSecrets,
 		StorageClassName:           opts.StorageClassName,
@@ -874,6 +879,7 @@ func (r *CertificationReconciler) prepareCategoryBuild(
 		Fabric:                     fabric.Fabric,
 		EFAPerNode:                 fabric.EFAPerNode,
 		RDMADeviceAccess:           opts.RDMADeviceAccess,
+		IMEXMode:                   imexMode,
 		NetworkAttachments:         opts.NetworkAttachments,
 		GKETCPXONetworks:           gkeNetworks.Names,
 		TCPXOPluginVersion:         tcpxoPlugin.Version,

@@ -78,6 +78,12 @@ type BuildConfig struct {
 	// {{- if eq .RDMADeviceAccess "hostPath" }}.
 	RDMADeviceAccess string
 
+	// IMEXMode is "host" when every target node is labelled
+	// nvcre.nvidia.com/imex-mode=host (platform.DetectIMEXMode), "" otherwise.
+	// In host mode the GB200/GB300 templates take the IMEX channels from the
+	// node's CDI spec instead of creating a ComputeDomain and its channel claim.
+	IMEXMode string
+
 	// NetworkAttachments is the resolved networkAttachments list (issue
 	// #400). Build only uses it to suppress the catalog's own NIC wiring
 	// that an explicit list replaces (the OCI RDMA attachments); the

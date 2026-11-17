@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Host-managed IMEX on one node: no ComputeDomain, the CDI annotation and the
+# nvidia runtime class instead, and no compute-domain claim in the GB300 RoCE
+# override either.
+entryName: wr
+nodesPerJob: 1
+gpusPerNode: 4
+enableMNNVL: true
+frameworkType: torch
+imexMode: host
